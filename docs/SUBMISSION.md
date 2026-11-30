@@ -16,7 +16,7 @@ Web (Chrome) and Android
 - Android APK: https://petiht.com/conuco/download/conuco.apk
 - Demo login (optional): `demo@conuco-farm.web.app` / `ConucoDemo509` (or "Start without an account")
 - Code (MIT): https://github.com/bastien509/conuco
-- Video: **[CHECK: YouTube link]**
+- Video: https://www.youtube.com/watch?v=giLmEGgzpok
 
 ---
 

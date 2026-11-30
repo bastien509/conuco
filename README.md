@@ -2,6 +2,7 @@
 
 Conuco helps small farmers diagnose crop problems, plan the day from the weather, share market prices and outbreak warnings, and keep a farm log, **on their own device first**. It is built on **Firebase AI Logic hybrid inference**: Gemini Nano on the device, Gemini in the cloud only with consent.
 
+- **Demo video (under 3 min):** https://www.youtube.com/watch?v=giLmEGgzpok
 - Live web app: https://petiht.com/conuco
 - Android APK: https://petiht.com/conuco/download/conuco.apk
 - Languages: Spanish and English. Built for the Dominican Republic first; works anywhere (Open-Meteo weather, any currency).
