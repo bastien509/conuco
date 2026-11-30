@@ -36,6 +36,9 @@ On-device AI changes that. Gemini Nano can look at the leaf where the farmer sta
 - **Ask Conuco.** Voice or text questions answered on the device.
 - **Symptom guide.** No model at all? Tick what you see and get the likely problems. Works on any phone.
 
+### Value proposition
+Conuco is for small family farms in the Dominican Republic first (plantain, banana, beans, cassava, cacao, coffee), and it works anywhere. Farmers get a crop doctor in the pocket that is honest about its confidence. The forecast becomes clear decisions (spray, water, fungus risk), and they also get neighbour outbreak warnings, real market prices and a farm log, all offline. Gemini Nano diagnoses where the farmer stands, with no signal and no data cost. The photo leaves the phone only for a cloud second opinion the farmer approves; EXIF and GPS are stripped and the photo is never stored. Conuco never gives pesticide doses, and when the AI is unavailable a symptom guide still works on any phone.
+
 ### How we built it
 **Firebase AI Logic hybrid inference** is the core, on web and Android:
 

@@ -48,6 +48,28 @@ These are real runs, not simulations. The on-device times come from Chrome on a 
 
 Android unit tests cover the offline rules, community data and strings: `cd android && ./gradlew test` (`RulesTest`, `CommunityTest`, `StringsTest`).
 
+## The problem
+
+Smallholder farmers lose a large share of each harvest to pests and diseases. FAO puts global crop losses to them at up to 40%. Help often arrives too late. Agronomists are few, the signal in the hills is weak, and data plans are expensive. A farmer with a sick plantain leaf needs an answer in the field, in Spanish, without uploading their life to a server.
+
+## Value proposition
+
+- **For whom:** small family farms (*conucos*) in the Dominican Republic first: plantain, banana, beans, cassava, cacao, coffee. The app works anywhere the weather API reaches.
+- **What they get:** a crop doctor in the pocket that is honest about its confidence. The forecast becomes clear decisions: spray now or not, water or not, how high the fungus risk is. They also get warnings from neighbours, real market prices and a farm log. Everything works offline.
+- **Why on-device first:** Gemini Nano diagnoses where the farmer stands, with no signal and no data cost. The photo leaves the phone only for a cloud second opinion the farmer approves. The app strips EXIF and GPS from the photo and never stores it.
+- **Why it is safe:** it never gives pesticide doses, and it points to the product label and the extension officer. When the AI is unavailable, a symptom guide still works on any phone.
+
+## Where Firebase AI Logic runs in the code
+
+| What | File |
+|---|---|
+| Web: `getAI` with `GoogleAIBackend`, App Check (reCAPTCHA Enterprise) and Remote Config | [client/src/firebase.js#L26-L68](client/src/firebase.js#L26-L68) |
+| Web: `getGenerativeModel` with hybrid `mode` | [client/src/ai.js#L87](client/src/ai.js#L87) |
+| Web: `generateContent` and `inferenceSource` | [client/src/ai.js#L142-L144](client/src/ai.js#L142-L144) |
+| Android: `Firebase.ai(...).generativeModel` with `OnDeviceConfig` | [android/.../Ai.kt#L110-L118](android/app/src/main/java/com/petiht/conuco/Ai.kt#L110-L118) |
+| Android: `generateContent` and `inferenceSource` | [android/.../Ai.kt#L125-L127](android/app/src/main/java/com/petiht/conuco/Ai.kt#L125-L127) |
+| Android: diagnosis `ONLY_ON_DEVICE`, then a cloud second opinion `ONLY_IN_CLOUD`; day brief and Ask Conuco `PREFER_ON_DEVICE` | [android/.../Ai.kt#L223-L320](android/app/src/main/java/com/petiht/conuco/Ai.kt#L223-L320) |
+
 ## What it does
 
 | Feature | How it runs |
@@ -80,7 +102,15 @@ android/  Kotlin + Jetpack Compose app (com.petiht.conuco)
 firestore.rules, remoteconfig.template.json
 ```
 
-Build the web bundle: `cd client && npm install && node build.mjs`. Build Android: `cd android && ./gradlew assembleRelease`.
+## Run it yourself
+
+1. Create a Firebase project. Register a Web app, and an Android app with package `com.petiht.conuco` plus your signing SHA-256.
+2. Turn on **Firebase AI Logic** (Gemini Developer API), **Authentication** (Anonymous + Email/Password), **Firestore**, **Remote Config**, **Analytics** and **App Check**. Use a reCAPTCHA Enterprise key for the web and Play Integrity for Android, and enforce App Check on AI Logic.
+3. Publish [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json). With the Firebase CLI, run `firebase deploy --only firestore`. Then create the Remote Config parameters listed in [remoteconfig.template.json](remoteconfig.template.json).
+4. **Web:** put your Firebase config and reCAPTCHA site key in `client/src/firebase.js`. Then run `cd client && npm install && node build.mjs` and serve `web/` with any static server, for example `npx serve web`. Open `app.html`.
+5. Optional: `client/tools/seed.mjs` loads sample Dominican prices and outbreak reports and sets up a demo account. Put your Firebase config in the script, set `SEED_EMAIL`, `SEED_PASS`, `DEMO_EMAIL` and `DEMO_PASS`, then run `node client/tools/seed.mjs`.
+6. **Android:** put your values in `android/app/src/main/res/values/firebase.xml`. Then run `cd android && ./gradlew assembleRelease`, and set `CONUCO_KEYSTORE` / `CONUCO_KEYSTORE_PASS` to sign.
+7. **On-device AI:** use desktop Chrome with Gemini Nano (about 22 GB of free disk, plus a GPU with more than 4 GB VRAM or 16 GB of RAM), or an Android phone with AICore. Without Nano, Conuco asks before using the cloud.
 
 Sample photos: Wikimedia Commons (CC0 and CC BY-SA 3.0), see `web/samples/CREDITS.txt`.
 
