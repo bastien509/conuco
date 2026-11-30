@@ -6,6 +6,47 @@ Conuco helps small farmers diagnose crop problems, plan the day from the weather
 - Android APK: https://petiht.com/conuco/download/conuco.apk
 - Languages: Spanish and English. Built for the Dominican Republic first; works anywhere (Open-Meteo weather, any currency).
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/on-device.jpg" alt="Conuco in Chrome on a laptop: Gemini Nano diagnoses Black Sigatoka on a banana leaf on the device, with a confidence ring and the badge 'On this device, photo never left'."><p><b>Crop doctor on the device.</b> Gemini Nano diagnoses Black Sigatoka in Chrome on a laptop. The photo never leaves.</p></td>
+<td width="50%" valign="top"><img src="docs/img/doctor.jpg" alt="The Conuco Android app on a phone without Gemini Nano, asking 'Send this photo to the cloud?' before a diagnosis."><p><b>Consent before the cloud.</b> On a phone without Gemini Nano, Conuco asks before the photo leaves.</p></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/alerts.jpg" alt="Android notifications from Conuco: an outbreak near you, high fungus risk, and the next safe spray window."><p><b>Smart alerts.</b> Checked every 6 hours, also offline: outbreaks nearby, fungus risk, the next safe spray window.</p></td>
+<td width="50%" valign="top"><img src="docs/img/outbreak-map.jpg" alt="The Conuco outbreak map showing plant problems reported near Santiago, Dominican Republic."><p><b>Outbreak map.</b> One tap warns neighbours in an 11 km area, never the exact farm.</p></td>
+</tr>
+</table>
+
+## How Conuco decides where a diagnosis runs
+
+```mermaid
+flowchart TD
+  photo["Leaf photo"] --> strip["Redrawn on the device:<br/>EXIF and GPS removed, 768 px"]
+  strip --> nano{"Gemini Nano on this device?"}
+  nano -->|yes| dev["Gemini Nano<br/>ONLY_ON_DEVICE"]
+  nano -->|no| ask["Ask the farmer first"]
+  dev --> conf{"Confidence above the<br/>Remote Config floor?"}
+  conf -->|yes| show["Diagnosis, severity, actions<br/>+ where it ran and why"]
+  conf -->|no| ask
+  ask -->|yes| cloud["Gemini in the cloud<br/>ONLY_IN_CLOUD, behind App Check"]
+  ask -->|no| guide["Symptom guide, works with no AI"]
+  cloud --> agree["Second opinion: agree or disagree<br/>with the device answer"] --> show
+  show --> safe["Safety filter: no pesticide doses,<br/>points to the label and the extension officer"]
+```
+
+## Measured results
+
+These are real runs, not simulations. The on-device times come from Chrome on a CPU-only laptop with no graphics card. Machines with a GPU or phones with AICore are much faster.
+
+| Test | Where it ran | Result | Time | Sent |
+|---|---|---|---|---|
+| Black Sigatoka banana leaf photo | Gemini Nano on the device | **Correct**: fungus, 70% confidence | 33 s | 0 bytes, photo never left |
+| Spanish day brief from the forecast | Gemini Nano on the device | Plain-language plan for the day | 44 s | 0 bytes |
+| Farming question in "Ask Conuco" | Gemini Nano on the device | Answered | 20 s | 0 bytes |
+| Coffee leaf rust photo, cloud second opinion | Gemini in the cloud, after consent | **Correct**: coffee leaf rust, 95% | 4 s | that one photo, EXIF removed |
+
+Android unit tests cover the offline rules, community data and strings: `cd android && ./gradlew test` (`RulesTest`, `CommunityTest`, `StringsTest`).
+
 ## What it does
 
 | Feature | How it runs |
